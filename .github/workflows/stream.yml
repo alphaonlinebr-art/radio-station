@@ -1,0 +1,20 @@
+name: Stream Radio to YouTube
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # reinicia a cada 6h
+  workflow_dispatch:        # permite iniciar manualmente
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Start Streaming
+        run: |
+          ffmpeg -re -i "$RADIO_URL" -c:a libmp3lame -b:a 128k -f flv "rtmp://a.rtmp.youtube.com/live2/$YOUTUBE_KEY"
+    env:
+      RADIO_URL: ${{ secrets.RADIO_URL }}
+      YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
